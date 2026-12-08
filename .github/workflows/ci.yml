@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    name: ${{ matrix.lab }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [cors, cache-isolation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Unit and real-browser tests
+        working-directory: labs/${{ matrix.lab }}
+        env:
+          CHROMIUM_BIN: google-chrome
+        run: python -B -m unittest discover -s tests -v
